@@ -56,7 +56,7 @@
 - [x] Create root `.gitignore` and `backend/.env.example` with placeholders only.
 
 ### Phase 1 Joint Milestone
-- [ ] Full app runs end-to-end locally against PostgreSQL; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+- [x] Full app runs end-to-end locally; all 5 SPA pages, 13 endpoints, and all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
 
 ---
 
