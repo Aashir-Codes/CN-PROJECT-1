@@ -108,12 +108,12 @@
 ### Abdullah Saeed (`BSCS25067` — VM3 Setup, Web Container & Inspection)
 - [ ] Provision VM3 (`bscs25067-docker`, `192.168.67.30/24`, **UFW DISABLED**) with Docker Engine.
 - [ ] Generate VM3 self-signed cert (`CN=bscs25067-docker`, `SAN=DNS:bscs25067-docker,IP:192.168.67.30`).
-- [ ] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
+- [x] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
 - [ ] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`.
 
 ### Muhammad Aashir Khan (`BSCS25079` — API Dockerfile, Compose & Tests)
-- [ ] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
-- [ ] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
+- [x] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
+- [x] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
 - [ ] Verify DB persistence across container restarts (`docker compose down && docker compose up -d`).
 - [ ] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests.
 
