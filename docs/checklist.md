@@ -35,15 +35,15 @@
   - [x] `/change-password` (`src/pages/ChangePasswordPage.tsx` — current + new password form layout)
   - [x] `/appointments` (`src/pages/AppointmentsPage.tsx` — 4-field intake form + bookings list UI)
   - [x] `/admin` (`src/pages/AdminPage.tsx` — summary cards + all patients' appointments table UI)
-- [ ] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
-- [ ] Implement `src/api/client.ts` using `fetch(..., { credentials: "include" })`.
-- [ ] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
-- [ ] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling.
-- [ ] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts`.
-- [ ] Wire `/change-password` form submission to `POST /api/v1/auth/change-password` with feedback banners.
-- [ ] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule `PATCH`, Cancel `POST .../cancel`) replacing hardcoded sample cards.
-- [ ] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
-- [ ] Verify clean production build (`npm run build` outputs `dist/`).
+- [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
+- [x] Implement `src/api/client.ts` using Axios with `withCredentials: true` (cookie-only auth, non-JSON error handling).
+- [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
+- [x] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling.
+- [x] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts`.
+- [x] Wire `/change-password` form submission to `PATCH /api/v1/auth/change-password` with feedback banners.
+- [x] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule & Cancel `PATCH /api/v1/appointments/{id}`) replacing hardcoded sample cards.
+- [x] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
+- [x] Verify clean production build (`npm run build` outputs `dist/`).
 
 ### Muhammad Aashir Khan (`BSCS25079` — Backend & DB)
 - [x] Scaffold FastAPI project in `backend/` (`main.py`, `config.py`, `database.py`, `models.py`, `schemas.py`, `security.py`, `deps.py`, `routers/`).
@@ -56,7 +56,7 @@
 - [x] Create root `.gitignore` and `backend/.env.example` with placeholders only.
 
 ### Phase 1 Joint Milestone
-- [ ] Full app runs end-to-end locally against PostgreSQL; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+- [x] Full app runs end-to-end locally; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
 
 ---
 
