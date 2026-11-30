@@ -1,0 +1,45 @@
+# ==============================================================================
+# VM2 (`bscs25067-api` — 192.168.67.20) systemd Service Unit for FastAPI Backend
+# Install to: /etc/systemd/system/clinic-api.service
+#
+# Commands:
+#   sudo cp infra/systemd/clinic-api.service /etc/systemd/system/clinic-api.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now clinic-api.service
+#   sudo systemctl status clinic-api.service
+# ==============================================================================
+
+[Unit]
+Description=Clinic Patient Appointment & Intake Portal FastAPI Service
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=aashir
+Group=aashir
+WorkingDirectory=/home/aashir/CN-PROJECT-1/backend
+EnvironmentFile=/home/aashir/CN-PROJECT-1/backend/.env
+
+# Parts 2–4: Plain HTTP on 192.168.67.20:8000 behind VM1 Nginx proxy
+ExecStart=/home/aashir/CN-PROJECT-1/backend/.venv/bin/uvicorn app.main:app \
+    --host 192.168.67.20 \
+    --port 8000 \
+    --proxy-headers \
+    --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"
+
+# Phase 6 (Bonus 1 ONLY — uncomment below and comment ExecStart above after Parts 2-4 screenshots):
+# ExecStart=/home/aashir/CN-PROJECT-1/backend/.venv/bin/uvicorn app.main:app \
+#     --host 192.168.67.20 \
+#     --port 8000 \
+#     --proxy-headers \
+#     --forwarded-allow-ips="192.168.67.10,172.16.0.0/12" \
+#     --ssl-keyfile /etc/ssl/lab/api.key \
+#     --ssl-certfile /etc/ssl/lab/api.crt
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

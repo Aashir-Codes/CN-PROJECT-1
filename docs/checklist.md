@@ -35,6 +35,27 @@
   - [x] `/change-password` (`src/pages/ChangePasswordPage.tsx` — current + new password form layout)
   - [x] `/appointments` (`src/pages/AppointmentsPage.tsx` — 4-field intake form + bookings list UI)
   - [x] `/admin` (`src/pages/AdminPage.tsx` — summary cards + all patients' appointments table UI)
+<<<<<<< HEAD
+- [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev (`54f0792`, `7e318b2`).
+- [x] Implement `src/api/client.ts` using Axios (`withCredentials: true`) with error normalization (`54f0792`, `7046395`, `7e318b2`).
+- [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards (`src/components/ProtectedRoute.tsx`) (`54f0792`, `7046395`, `7e318b2`).
+- [x] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling (`7046395`, `7e318b2`).
+- [x] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts` (`7046395`, `7e318b2`).
+- [x] Wire `/change-password` form submission to `PATCH /api/v1/auth/change-password` with feedback banners (`7046395`, `7e318b2`).
+- [x] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule & Cancel via `PATCH /api/v1/appointments/{id}`) replacing hardcoded sample cards (`7046395`, `7e318b2`).
+- [x] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows (`7046395`, `7e318b2`).
+- [x] Verify clean production build (`npm run build` outputs `dist/`).
+||||||| 7e318b2
+- [ ] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
+- [ ] Implement `src/api/client.ts` using `fetch(..., { credentials: "include" })`.
+- [ ] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
+- [ ] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling.
+- [ ] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts`.
+- [ ] Wire `/change-password` form submission to `POST /api/v1/auth/change-password` with feedback banners.
+- [ ] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule `PATCH`, Cancel `POST .../cancel`) replacing hardcoded sample cards.
+- [ ] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
+- [ ] Verify clean production build (`npm run build` outputs `dist/`).
+=======
 - [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
 - [x] Implement `src/api/client.ts` using Axios with `withCredentials: true` (cookie-only auth, non-JSON error handling).
 - [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
@@ -44,6 +65,7 @@
 - [x] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule & Cancel `PATCH /api/v1/appointments/{id}`) replacing hardcoded sample cards.
 - [x] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
 - [x] Verify clean production build (`npm run build` outputs `dist/`).
+>>>>>>> e135f93d75bfe7d225b77dc71a16d3315ff8254f
 
 ### Muhammad Aashir Khan (`BSCS25079` — Backend & DB)
 - [x] Scaffold FastAPI project in `backend/` (`main.py`, `config.py`, `database.py`, `models.py`, `schemas.py`, `security.py`, `deps.py`, `routers/`).
@@ -56,7 +78,13 @@
 - [x] Create root `.gitignore` and `backend/.env.example` with placeholders only.
 
 ### Phase 1 Joint Milestone
+<<<<<<< HEAD
+- [x] Full app runs end-to-end locally; all 5 SPA pages, 13 endpoints, and all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+||||||| 7e318b2
+- [ ] Full app runs end-to-end locally against PostgreSQL; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+=======
 - [x] Full app runs end-to-end locally; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+>>>>>>> e135f93d75bfe7d225b77dc71a16d3315ff8254f
 
 ---
 
@@ -108,12 +136,12 @@
 ### Abdullah Saeed (`BSCS25067` — VM3 Setup, Web Container & Inspection)
 - [ ] Provision VM3 (`bscs25067-docker`, `192.168.67.30/24`, **UFW DISABLED**) with Docker Engine.
 - [ ] Generate VM3 self-signed cert (`CN=bscs25067-docker`, `SAN=DNS:bscs25067-docker,IP:192.168.67.30`).
-- [ ] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
+- [x] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
 - [ ] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`.
 
 ### Muhammad Aashir Khan (`BSCS25079` — API Dockerfile, Compose & Tests)
-- [ ] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
-- [ ] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
+- [x] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
+- [x] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
 - [ ] Verify DB persistence across container restarts (`docker compose down && docker compose up -d`).
 - [ ] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests.
 

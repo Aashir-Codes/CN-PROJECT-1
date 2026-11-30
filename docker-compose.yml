@@ -1,0 +1,86 @@
+# ==============================================================================
+# Clinic Patient Appointment & Intake Portal — VM3 Docker Compose Stack (Part 5)
+# Target Host: VM3 (`bscs25067-docker`, 192.168.67.30/24 — UFW DISABLED)
+#
+# Usage on VM3:
+#   1. cp .env.example .env && nano .env   # Fill in secrets & passwords
+#   2. Build frontend once (if dist/ not copied): cd frontend && npm run build && cd ..
+#   3. Generate VM3 cert at /etc/ssl/lab/docker.crt & /etc/ssl/lab/docker.key
+#   4. docker compose up -d --build
+# ==============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: clinic-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clinic_db}
+      POSTGRES_USER: ${POSTGRES_USER:-clinic_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - lab-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-clinic_app} -d $${POSTGRES_DB:-clinic_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Zero published host ports: PostgreSQL is reachable ONLY on `lab-net` (db:5432).
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: clinic-api:latest
+    container_name: clinic-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-clinic_app}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-clinic_db}
+      LAB_IP: ${LAB_IP:-192.168.67.30}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRY_SECONDS: ${JWT_EXPIRY_SECONDS:-1800}
+      COOKIE_NAME: ${COOKIE_NAME:-access_token}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Clinic Administrator}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@clinic.example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - lab-net
+    # Zero published host ports & zero host source bind-mounts:
+    # FastAPI runs purely from the built image and is reachable ONLY by `web` over `lab-net` (api:8000).
+
+  web:
+    image: nginx:stable
+    container_name: clinic-web
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./infra/nginx/docker-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/ssl/lab/docker.crt:/etc/ssl/lab/docker.crt:ro
+      - /etc/ssl/lab/docker.key:/etc/ssl/lab/docker.key:ro
+    depends_on:
+      - api
+    networks:
+      - lab-net
+
+volumes:
+  pgdata:
+    name: pgdata
+
+networks:
+  lab-net:
+    name: lab-net
+    driver: bridge
