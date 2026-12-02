@@ -4,9 +4,9 @@
 # Permissions:        sudo chmod 600 /etc/netplan/*.yaml
 # Apply:              sudo netplan try && sudo netplan apply
 #
-# NOTE: Verify your actual NIC names first with `ip -br link` (e.g., ens33 / ens34).
+# NOTE: Verify your actual NIC names first with `ip -br link` (e.g., ens33 / ens37).
 #   - Adapter 1 (NAT, e.g. ens33):       dhcp4: true (default route to internet)
-#   - Adapter 2 (Host-Only, e.g. ens34): 192.168.67.20/24 (NO gateway / routes!)
+#   - Adapter 2 (Host-Only, e.g. ens37): 192.168.67.20/24 (NO gateway / routes!)
 # ==============================================================================
 network:
   version: 2
@@ -14,7 +14,7 @@ network:
   ethernets:
     ens33:
       dhcp4: true
-    ens34:
+    ens37:
       dhcp4: false
       addresses:
         - 192.168.67.20/24

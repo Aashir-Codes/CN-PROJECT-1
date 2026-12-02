@@ -8,13 +8,13 @@
 
 ## 0. Non-Negotiable Ground Rules Audit (Check Continuously!)
 
-- [ ] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`).
-- [ ] **JWT in cookies ONLY:** `Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Lax` (zero `localStorage`, zero `Authorization: Bearer`).
-- [ ] **PostgreSQL from Part 2 onward:** No SQLite on VM2 or Docker; VM2 PostgreSQL bound strictly to `127.0.0.1:5432`.
-- [ ] **Zero real secrets in Git, ZIP, or PDF:** `.env`, `*.key`, `*.crt`, `node_modules/`, `.venv/` ignored; only `.env.example` committed.
-- [ ] **Regular Git commits from BOTH partners** under their own Git accounts.
-- [ ] **UFW disabled on VM3 (`bscs25067-docker`).**
-- [ ] **Health endpoint IP accurate:** Reads `LAB_IP` from `.env` or lab NIC (never `127.0.1.1`).
+- [ ] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`). *(Existing VM1/VM2 screenshots pass; VM3 & remaining captures pending.)*
+- [x] **JWT in cookies ONLY:** `Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Lax` (zero `localStorage`, zero `Authorization: Bearer`). *(Verified in backend/frontend code & `pytest`; live `curl -v`/DevTools screenshot tracked in Phase 3.)*
+- [ ] **PostgreSQL from Part 2 onward:** No SQLite on VM2 or Docker; VM2 PostgreSQL bound strictly to `127.0.0.1:5432`. *(VM2 verified on `127.0.0.1:5432`; VM3 Docker pending.)*
+- [ ] **Zero real secrets in Git, ZIP, or PDF:** `.env`, `*.key`, `*.crt`, `node_modules/`, `.venv/` ignored; only `.env.example` committed. *(Git working tree & history verified clean; re-verify ZIP & PDF before submission.)*
+- [x] **Regular Git commits from BOTH partners** under their own Git accounts. *(`Aashir-Codes` and `Abdullah Saeed` both committing regularly.)*
+- [ ] **UFW disabled on VM3 (`bscs25067-docker`).** *(VM3 not yet provisioned.)*
+- [x] **Health endpoint IP accurate:** Reads `LAB_IP` from `.env` or lab NIC (never `127.0.1.1`). *(Verified in `backend/app/routers/health.py` and live VM2 output `192.168.67.20`.)*
 
 ---
 
@@ -77,8 +77,8 @@
 - [x] Deploy FastAPI + run `seed_admin.py` and configure `clinic-api.service` (`infra/systemd/clinic-api.service`) listening on `192.168.67.20:8000` with `--proxy-headers --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"`.
 
 ### Phase 2 Joint Milestone (Capture Plain-HTTP VM1→VM2 Evidence!)
-- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report).
-- [x] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` (`62c47fd`).
+- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(VM1 `ip addr`/`ip route` & VM2 `ip addr`/`ip route`/`ss -tulnp` captured; still need bidirectional VM1 ↔ VM2 `ping` replacing `vm1-ping-self.png`, updated peer `ip neigh` on both VMs, and `sudo ss -tulnp` on VM1 once both VMs share the same Host-Only network.)*
+- [ ] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Direct VM2 health verified in `vm2-health-before-ufw.png`; routed VM1 → VM2 check through `https://192.168.67.10/api/v1/health` awaits joining VM1 & VM2 on the same Host-Only network.)*
 
 ---
 
@@ -93,13 +93,13 @@
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2 UFW, Nmap & Crypto Proof)
 - [x] Configure VM2 UFW (allow `22/tcp` from `.1`, `8000/tcp` from `.10` ONLY; NO rule for `5432/tcp`; default deny incoming).
-- [ ] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table (Host PC `.1` before/after captured; VM3 `.30` pending).
+- [ ] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table *(VM2 before/after `nmap` from Host PC `.1` captured; still need VM1 before/after `nmap` from `.1`, non-admin `nmap` from VM3 `.30` for port `22` filtered, UFW terminal screenshots with hostnames on both VMs, and the 7-row Firewall Test Table).*
 - [ ] Capture raw PostgreSQL row (`password_hash` + `medical_notes_enc`) next to decrypted API JSON response.
 - [ ] Capture `Set-Cookie` flags (`HttpOnly`, `Secure`, `SameSite=Lax`) in `curl -v` & Browser DevTools + decoded JWT payload.
 - [x] Save VM2 UFW output to `infra/ufw/` (`vm2-ufw-status-verbose.txt` & `vm2-ufw-status-numbered.txt`).
 
 ### Phase 3 Joint Milestone
-- [ ] Screenshot `curl -vk`, `openssl s_client`, `curl -v --cacert`, `429` loop + matching Nginx logs, `401`/`403` vs. firewall block comparison, and all Part 2–4 plain-HTTP VM1→VM2 screenshots **BEFORE starting Bonus tasks**.
+- [ ] Screenshot `curl -vk`, `openssl s_client`, `curl -v --cacert`, `429` loop + matching Nginx logs, `401`/`403` vs. firewall block comparison, and all Part 2–4 plain-HTTP VM1→VM2 screenshots **BEFORE starting Bonus tasks**. *(Pending joint-lab captures: `301` redirect, `curl -vk`, `openssl s_client`, `openssl x509`, `curl -v --cacert`, `429` loop + Nginx logs, REST `curl -v` + Nginx/FastAPI logs, and `401`/`403` vs. firewall block.)*
 
 ---
 
@@ -160,7 +160,7 @@
 - [ ] **Both:** Re-run identical `tcpdump` capture on VM2 and screenshot unreadable encrypted TLS frames.
 
 ### Bonus 2: ModSecurity + OWASP CRS on VM1 Nginx
-- [ ] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`.
+- [ ] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Commit `ec4c373` notes local Bonus 2 work on VM1; confirm it does not interfere with Parts 2–4 captures and save final config/proof after Parts 2–4 screenshots.)*
 - [ ] **Aashir (Client) + Abdullah (VM1 Logs):** Send `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"`; screenshot `403 Forbidden` response + matching ModSecurity audit/error log entry with triggered OWASP CRS rule ID.
 
 ---
