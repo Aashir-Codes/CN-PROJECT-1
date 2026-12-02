@@ -35,7 +35,6 @@
   - [x] `/change-password` (`src/pages/ChangePasswordPage.tsx` — current + new password form layout)
   - [x] `/appointments` (`src/pages/AppointmentsPage.tsx` — 4-field intake form + bookings list UI)
   - [x] `/admin` (`src/pages/AdminPage.tsx` — summary cards + all patients' appointments table UI)
-<<<<<<< HEAD
 - [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev (`54f0792`, `7e318b2`).
 - [x] Implement `src/api/client.ts` using Axios (`withCredentials: true`) with error normalization (`54f0792`, `7046395`, `7e318b2`).
 - [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards (`src/components/ProtectedRoute.tsx`) (`54f0792`, `7046395`, `7e318b2`).
@@ -45,27 +44,6 @@
 - [x] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule & Cancel via `PATCH /api/v1/appointments/{id}`) replacing hardcoded sample cards (`7046395`, `7e318b2`).
 - [x] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows (`7046395`, `7e318b2`).
 - [x] Verify clean production build (`npm run build` outputs `dist/`).
-||||||| 7e318b2
-- [ ] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
-- [ ] Implement `src/api/client.ts` using `fetch(..., { credentials: "include" })`.
-- [ ] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
-- [ ] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling.
-- [ ] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts`.
-- [ ] Wire `/change-password` form submission to `POST /api/v1/auth/change-password` with feedback banners.
-- [ ] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule `PATCH`, Cancel `POST .../cancel`) replacing hardcoded sample cards.
-- [ ] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
-- [ ] Verify clean production build (`npm run build` outputs `dist/`).
-=======
-- [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev.
-- [x] Implement `src/api/client.ts` using Axios with `withCredentials: true` (cookie-only auth, non-JSON error handling).
-- [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards.
-- [x] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling.
-- [x] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts`.
-- [x] Wire `/change-password` form submission to `PATCH /api/v1/auth/change-password` with feedback banners.
-- [x] Wire `/appointments` page to live API (`GET/POST /api/v1/appointments`, Reschedule & Cancel `PATCH /api/v1/appointments/{id}`) replacing hardcoded sample cards.
-- [x] Wire `/admin` portal to live API (`GET /api/v1/admin/appointments`, status dropdown `PATCH`, Delete `DELETE` for `cancelled` records) replacing hardcoded sample rows.
-- [x] Verify clean production build (`npm run build` outputs `dist/`).
->>>>>>> e135f93d75bfe7d225b77dc71a16d3315ff8254f
 
 ### Muhammad Aashir Khan (`BSCS25079` — Backend & DB)
 - [x] Scaffold FastAPI project in `backend/` (`main.py`, `config.py`, `database.py`, `models.py`, `schemas.py`, `security.py`, `deps.py`, `routers/`).
@@ -78,25 +56,19 @@
 - [x] Create root `.gitignore` and `backend/.env.example` with placeholders only.
 
 ### Phase 1 Joint Milestone
-<<<<<<< HEAD
 - [x] Full app runs end-to-end locally; all 5 SPA pages, 13 endpoints, and all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
-||||||| 7e318b2
-- [ ] Full app runs end-to-end locally against PostgreSQL; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
-=======
-- [x] Full app runs end-to-end locally; all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
->>>>>>> e135f93d75bfe7d225b77dc71a16d3315ff8254f
 
 ---
 
 ## Phase 2: Two-VM Deployment on VMware (Part 2)
 
 ### Abdullah Saeed (`BSCS25067` — VM1: `bscs25067-web`, `192.168.67.10`)
-- [ ] Configure VMware Host-Only network (`192.168.67.0/24`, DHCP unticked, host = `.1`).
-- [ ] Provision Ubuntu Server VM1 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-web`.
-- [ ] Configure Netplan static IP `192.168.67.10/24` (no gateway; disable cloud-init network reset if needed).
-- [ ] Add `192.168.67.20 api.lab.local` to `/etc/hosts`.
-- [ ] Deploy React `dist/` to `/var/www/app/` via `scp`.
-- [ ] Configure Nginx serving `/var/www/app/` and proxying `/api/` to `http://api.lab.local:8000` (not raw IP).
+- [x] Configure VMware Host-Only network (`192.168.67.0/24`, DHCP unticked, host = `.1`).
+- [x] Provision Ubuntu Server VM1 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-web`.
+- [x] Configure Netplan static IP `192.168.67.10/24` (no gateway; disable cloud-init network reset if needed).
+- [x] Add `192.168.67.20 api.lab.local` to `/etc/hosts`.
+- [x] Deploy React `dist/` to `/var/www/app/` via `scp`.
+- [x] Configure Nginx serving `/var/www/app/` and proxying `/api/` to `http://api.lab.local:8000` (not raw IP).
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2: `bscs25067-api`, `192.168.67.20`)
 - [ ] Provision Ubuntu Server VM2 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-api`.
@@ -113,11 +85,11 @@
 ## Phase 3: TLS, Login Rate Limiting & UFW Hardening (Parts 3–4)
 
 ### Abdullah Saeed (`BSCS25067` — VM1 TLS, Rate Limit & UFW)
-- [ ] Generate OpenSSL self-signed cert `/etc/ssl/lab/web.crt` & `web.key` (`chmod 600`) with `CN=bscs25067-web` and `SAN=DNS:bscs25067-web,IP:192.168.67.10`.
-- [ ] Configure Nginx `TLSv1.2 TLSv1.3` on `:443` and Port `80 → 301` HTTPS redirect.
-- [ ] Configure login rate limit (`rate=5r/m`, `burst=3 nodelay`, `429`) on `location = /api/v1/auth/login`.
-- [ ] Configure VM1 UFW (allow `22/tcp` from `.1`, `443/tcp` anywhere, `80/tcp` anywhere; default deny incoming).
-- [ ] Save sanitized Nginx & UFW outputs to `infra/nginx/vm1-lab.conf` and `infra/ufw/`.
+- [x] Generate OpenSSL self-signed cert `/etc/ssl/lab/web.crt` & `web.key` (`chmod 600`) with `CN=bscs25067-web` and `SAN=DNS:bscs25067-web,IP:192.168.67.10`.
+- [x] Configure Nginx `TLSv1.2 TLSv1.3` on `:443` and Port `80 → 301` HTTPS redirect.
+- [x] Configure login rate limit (`rate=5r/m`, `burst=3 nodelay`, `429`) on `location = /api/v1/auth/login`.
+- [x] Configure VM1 UFW (allow `22/tcp` from `.1`, `443/tcp` anywhere, `80/tcp` anywhere; default deny incoming).
+- [x] Save sanitized Nginx & UFW outputs to `infra/nginx/vm1-lab.conf` and `infra/ufw/`.
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2 UFW, Nmap & Crypto Proof)
 - [ ] Configure VM2 UFW (allow `22/tcp` from `.1`, `8000/tcp` from `.10` ONLY; NO rule for `5432/tcp`; default deny incoming).
