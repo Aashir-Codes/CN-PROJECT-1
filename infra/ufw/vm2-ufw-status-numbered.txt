@@ -1,0 +1,7 @@
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    192.168.67.1              
+[ 2] 8000/tcp                   ALLOW IN    192.168.67.10             
+

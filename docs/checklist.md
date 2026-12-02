@@ -36,7 +36,7 @@
   - [x] `/appointments` (`src/pages/AppointmentsPage.tsx` — 4-field intake form + bookings list UI)
   - [x] `/admin` (`src/pages/AdminPage.tsx` — summary cards + all patients' appointments table UI)
 - [x] Add relative `/api` proxy (`http://127.0.0.1:8000`) in `frontend/vite.config.ts` for local dev (`54f0792`, `7e318b2`).
-- [x] Implement `src/api/client.ts` using Axios (`withCredentials: true`) with error normalization (`54f0792`, `7046395`, `7e318b2`).
+- [x] Implement `src/api/client.ts` using Axios (`withCredentials: true`, cookie-only auth, error normalization) (`54f0792`, `7046395`, `7e318b2`).
 - [x] Implement `src/context/AuthContext.tsx` hydrating state via `GET /api/v1/auth/me` + logout action + route guards (`src/components/ProtectedRoute.tsx`) (`54f0792`, `7046395`, `7e318b2`).
 - [x] Wire `/register` form submission & inline `400` validation / `EMAIL_ALREADY_EXISTS` error handling (`7046395`, `7e318b2`).
 - [x] Wire `/login` form submission & explicit error banners for `401 Invalid credentials` and `429 Too many attempts` (`7046395`, `7e318b2`).
@@ -56,47 +56,47 @@
 - [x] Create root `.gitignore` and `backend/.env.example` with placeholders only.
 
 ### Phase 1 Joint Milestone
-- [x] Full app runs end-to-end locally; all 5 SPA pages, 13 endpoints, and all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified.
+- [x] Full app runs end-to-end locally; all 5 SPA pages, 13 endpoints, and all status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`) verified (`8354b40`).
 
 ---
 
 ## Phase 2: Two-VM Deployment on VMware (Part 2)
 
 ### Abdullah Saeed (`BSCS25067` — VM1: `bscs25067-web`, `192.168.67.10`)
-- [x] Configure VMware Host-Only network (`192.168.67.0/24`, DHCP unticked, host = `.1`).
+- [x] Configure VMware Host-Only network (`192.168.67.0/24`, DHCP unticked, host = `.1`) (`8bda855`, `62c47fd`).
 - [x] Provision Ubuntu Server VM1 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-web`.
-- [x] Configure Netplan static IP `192.168.67.10/24` (no gateway; disable cloud-init network reset if needed).
+- [x] Configure Netplan static IP `192.168.67.10/24` (`infra/netplan/vm1-netplan.yaml`; no gateway; disable cloud-init network reset if needed).
 - [x] Add `192.168.67.20 api.lab.local` to `/etc/hosts`.
 - [x] Deploy React `dist/` to `/var/www/app/` via `scp`.
-- [x] Configure Nginx serving `/var/www/app/` and proxying `/api/` to `http://api.lab.local:8000` (not raw IP).
+- [x] Configure Nginx serving `/var/www/app/` and proxying `/api/` to `http://api.lab.local:8000` (`infra/nginx/vm1-lab-part2-http.conf`).
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2: `bscs25067-api`, `192.168.67.20`)
-- [ ] Provision Ubuntu Server VM2 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-api`.
-- [ ] Configure Netplan static IP `192.168.67.20/24` (no gateway).
-- [ ] Configure PostgreSQL: `listen_addresses = 'localhost'`, `scram-sha-256` for `127.0.0.1/32`, dedicated least-privilege DB user `clinic_app`.
-- [ ] Deploy FastAPI + run `seed_admin.py` and configure `clinic-api.service` (`systemd`) listening on `192.168.67.20:8000` with `--proxy-headers --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"`.
+- [x] Provision Ubuntu Server VM2 with 2 NICs (NAT + Host-Only) and hostname `bscs25067-api`.
+- [x] Configure Netplan static IP `192.168.67.20/24` (`infra/netplan/vm2-netplan.yaml`; no gateway).
+- [x] Configure PostgreSQL: `listen_addresses = 'localhost'`, `scram-sha-256` for `127.0.0.1/32`, dedicated least-privilege DB user `clinic_app`.
+- [x] Deploy FastAPI + run `seed_admin.py` and configure `clinic-api.service` (`infra/systemd/clinic-api.service`) listening on `192.168.67.20:8000` with `--proxy-headers --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"`.
 
 ### Phase 2 Joint Milestone (Capture Plain-HTTP VM1→VM2 Evidence!)
-- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2.
-- [ ] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true`.
+- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report).
+- [x] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` (`62c47fd`).
 
 ---
 
 ## Phase 3: TLS, Login Rate Limiting & UFW Hardening (Parts 3–4)
 
 ### Abdullah Saeed (`BSCS25067` — VM1 TLS, Rate Limit & UFW)
-- [x] Generate OpenSSL self-signed cert `/etc/ssl/lab/web.crt` & `web.key` (`chmod 600`) with `CN=bscs25067-web` and `SAN=DNS:bscs25067-web,IP:192.168.67.10`.
-- [x] Configure Nginx `TLSv1.2 TLSv1.3` on `:443` and Port `80 → 301` HTTPS redirect.
-- [x] Configure login rate limit (`rate=5r/m`, `burst=3 nodelay`, `429`) on `location = /api/v1/auth/login`.
+- [x] Generate OpenSSL self-signed cert `/etc/ssl/lab/web.crt` & `web.key` (`chmod 600`) with `CN=bscs25067-web` and `SAN=DNS:bscs25067-web,IP:192.168.67.10` (`a8f0289`).
+- [x] Configure Nginx `TLSv1.2 TLSv1.3` on `:443` and Port `80 → 301` HTTPS redirect (`infra/nginx/vm1-lab.conf`).
+- [x] Configure login rate limit (`rate=5r/m`, `burst=3 nodelay`, `429`) on `location = /api/v1/auth/login` (`infra/nginx/vm1-lab.conf`).
 - [x] Configure VM1 UFW (allow `22/tcp` from `.1`, `443/tcp` anywhere, `80/tcp` anywhere; default deny incoming).
-- [x] Save sanitized Nginx & UFW outputs to `infra/nginx/vm1-lab.conf` and `infra/ufw/`.
+- [x] Save sanitized Nginx & UFW outputs to `infra/nginx/vm1-lab.conf` and `infra/ufw/` (`vm1-lab.conf` and `infra/ufw/vm1-ufw.txt` saved; `72b9535`).
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2 UFW, Nmap & Crypto Proof)
-- [ ] Configure VM2 UFW (allow `22/tcp` from `.1`, `8000/tcp` from `.10` ONLY; NO rule for `5432/tcp`; default deny incoming).
-- [ ] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table.
+- [x] Configure VM2 UFW (allow `22/tcp` from `.1`, `8000/tcp` from `.10` ONLY; NO rule for `5432/tcp`; default deny incoming).
+- [ ] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table (Host PC `.1` before/after captured; VM3 `.30` pending).
 - [ ] Capture raw PostgreSQL row (`password_hash` + `medical_notes_enc`) next to decrypted API JSON response.
 - [ ] Capture `Set-Cookie` flags (`HttpOnly`, `Secure`, `SameSite=Lax`) in `curl -v` & Browser DevTools + decoded JWT payload.
-- [ ] Save VM2 UFW output to `infra/ufw/`.
+- [x] Save VM2 UFW output to `infra/ufw/` (`vm2-ufw-status-verbose.txt` & `vm2-ufw-status-numbered.txt`).
 
 ### Phase 3 Joint Milestone
 - [ ] Screenshot `curl -vk`, `openssl s_client`, `curl -v --cacert`, `429` loop + matching Nginx logs, `401`/`403` vs. firewall block comparison, and all Part 2–4 plain-HTTP VM1→VM2 screenshots **BEFORE starting Bonus tasks**.
