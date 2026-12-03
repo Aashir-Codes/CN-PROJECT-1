@@ -4,17 +4,20 @@
 **Partner A:** Abdullah Saeed (`BSCS25067` — Frontend / VM1)  
 **Partner B:** Muhammad Aashir Khan (`BSCS25079` — Backend / VM2)
 
+> [!TIP]
+> **Actionable Fix & Priority Queue:** See [priority-checklist.md](./priority-checklist.md) for the prioritized `P0`–`P5` execution order derived from live VM verification.
+
 ---
 
 ## 0. Non-Negotiable Ground Rules Audit (Check Continuously!)
 
-- [ ] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`). *(Existing VM1/VM2 screenshots pass; VM3 & remaining captures pending.)*
-- [x] **JWT in cookies ONLY:** `Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Lax` (zero `localStorage`, zero `Authorization: Bearer`). *(Verified in backend/frontend code & `pytest`; live `curl -v`/DevTools screenshot tracked in Phase 3.)*
-- [ ] **PostgreSQL from Part 2 onward:** No SQLite on VM2 or Docker; VM2 PostgreSQL bound strictly to `127.0.0.1:5432`. *(VM2 verified on `127.0.0.1:5432`; VM3 Docker pending.)*
+- [ ] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`). *(All 3 VMs have hostnames set; stale VM1 captures and 6 transparent VM3 captures need clean recapture.)*
+- [x] **JWT in cookies ONLY:** `Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Lax` (zero `localStorage`, zero `Authorization: Bearer`). *(Verified in backend/frontend code, `pytest`, and VM3 `curl` output; VM1/VM2 live `curl -v`/DevTools screenshot tracked in Phase 3.)*
+- [x] **PostgreSQL from Part 2 onward:** No SQLite on VM2 or Docker; VM2 PostgreSQL bound strictly to `127.0.0.1:5432`. *(Both VM2 `127.0.0.1:5432` and VM3 Docker `clinic-db` verified.)*
 - [ ] **Zero real secrets in Git, ZIP, or PDF:** `.env`, `*.key`, `*.crt`, `node_modules/`, `.venv/` ignored; only `.env.example` committed. *(Git working tree & history verified clean; re-verify ZIP & PDF before submission.)*
 - [x] **Regular Git commits from BOTH partners** under their own Git accounts. *(`Aashir-Codes` and `Abdullah Saeed` both committing regularly.)*
-- [ ] **UFW disabled on VM3 (`bscs25067-docker`).** *(VM3 not yet provisioned.)*
-- [x] **Health endpoint IP accurate:** Reads `LAB_IP` from `.env` or lab NIC (never `127.0.1.1`). *(Verified in `backend/app/routers/health.py` and live VM2 output `192.168.67.20`.)*
+- [x] **UFW disabled on VM3 (`bscs25067-docker`).** *(Verified `ENABLED=no` / `Status: inactive` on VM3.)*
+- [x] **Health endpoint IP accurate:** Reads `LAB_IP` from `.env` or lab NIC (never `127.0.1.1`). *(Verified in `backend/app/routers/health.py`, live VM2 `192.168.67.20`, and live VM3 `192.168.67.30`.)*
 
 ---
 
@@ -77,8 +80,8 @@
 - [x] Deploy FastAPI + run `seed_admin.py` and configure `clinic-api.service` (`infra/systemd/clinic-api.service`) listening on `192.168.67.20:8000` with `--proxy-headers --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"`.
 
 ### Phase 2 Joint Milestone (Capture Plain-HTTP VM1→VM2 Evidence!)
-- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(VM1 `ip addr`/`ip route` & VM2 `ip addr`/`ip route`/`ss -tulnp` captured; still need bidirectional VM1 ↔ VM2 `ping` replacing `vm1-ping-self.png`, updated peer `ip neigh` on both VMs, and `sudo ss -tulnp` on VM1 once both VMs share the same Host-Only network.)*
-- [ ] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Direct VM2 health verified in `vm2-health-before-ufw.png`; routed VM1 → VM2 check through `https://192.168.67.10/api/v1/health` awaits joining VM1 & VM2 on the same Host-Only network.)*
+- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(VM2 `ip addr`/`ip route`/`ss -tulnp` captured; still need clean VM1 `ip addr`/`ip route`/`ss -tulnp` replacing stale captures, bidirectional VM1 ↔ VM2 `ping`, and updated peer `ip neigh` showing `.20` on VM1 and `.10` on VM2.)*
+- [ ] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Direct VM2 health verified; VM1 `/etc/hosts` currently points `api.lab.local` to `192.168.67.10` instead of `192.168.67.20`, causing `502 Bad Gateway` — fix VM1 `/etc/hosts` first, then capture routed `https://192.168.67.10/api/v1/health`.)*
 
 ---
 
@@ -106,19 +109,19 @@
 ## Phase 4: Docker Deployment on VM3 (Part 5)
 
 ### Abdullah Saeed (`BSCS25067` — VM3 Setup, Web Container & Inspection)
-- [ ] Provision VM3 (`bscs25067-docker`, `192.168.67.30/24`, **UFW DISABLED**) with Docker Engine.
-- [ ] Generate VM3 self-signed cert (`CN=bscs25067-docker`, `SAN=DNS:bscs25067-docker,IP:192.168.67.30`).
+- [x] Provision VM3 (`bscs25067-docker`, `192.168.67.30/24`, **UFW DISABLED**) with Docker Engine. *(Verified `ENABLED=no` and Docker Compose stack running on `lab-net`.)*
+- [x] Generate VM3 self-signed cert (`CN=bscs25067-docker`, `SAN=DNS:bscs25067-docker,IP:192.168.67.30`). *(Verified at `/etc/ssl/lab/docker.crt` & `docker.key`.)*
 - [x] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
-- [ ] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`.
+- [ ] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`. *(Initial screenshots taken, but 6 have transparent terminal bleed-through and pre-restart bridge/container IDs — recapture cleanly with an opaque terminal.)*
 
 ### Muhammad Aashir Khan (`BSCS25079` — API Dockerfile, Compose & Tests)
 - [x] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
 - [x] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
-- [ ] Verify DB persistence across container restarts (`docker compose down && docker compose up -d`).
-- [ ] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests.
+- [x] Verify DB persistence across container restarts (`docker compose down && docker compose up -d`). *(Verified via `vm3-db-persistence.png`.)*
+- [ ] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests. *(`nmap`, `401`/`201`/`200`/`403` verified; still need `429` login rate-limit loop on VM3 and clean recapture of `vm3-local-isolation-health`.)*
 
 ### Phase 4 Joint Milestone
-- [ ] Docker stack passes all functional & security tests; VM vs. Docker comparison table completed.
+- [ ] Docker stack passes all functional & security tests; VM vs. Docker comparison table completed. *(Stack passing; VM3 `429` capture, clean opaque-terminal screenshot recaptures, and VM vs. Docker comparison table remaining.)*
 
 ---
 
@@ -160,7 +163,7 @@
 - [ ] **Both:** Re-run identical `tcpdump` capture on VM2 and screenshot unreadable encrypted TLS frames.
 
 ### Bonus 2: ModSecurity + OWASP CRS on VM1 Nginx
-- [ ] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Commit `ec4c373` notes local Bonus 2 work on VM1; confirm it does not interfere with Parts 2–4 captures and save final config/proof after Parts 2–4 screenshots.)*
+- [ ] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Verified active on VM1 Nginx with `SecRuleEngine On`, blocking SQLi probes with `403` via OWASP CRS rule `949110`; confirm normal API flows pass after fixing `/etc/hosts` and capture final proof after Parts 2–4 screenshots.)*
 - [ ] **Aashir (Client) + Abdullah (VM1 Logs):** Send `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"`; screenshot `403 Forbidden` response + matching ModSecurity audit/error log entry with triggered OWASP CRS rule ID.
 
 ---
