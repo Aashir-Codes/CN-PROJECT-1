@@ -64,10 +64,10 @@
 
 ---
 
-## P3 — Part 6: Break & Fix Troubleshooting (0 / 6 Done)
+## P3 — Part 6: Break & Fix Troubleshooting (6 / 6 Done)
 
-- [ ] **Run 6 distinct faults (3 each):** Each partner secretly injects 3 faults from the **VMware console** (never over SSH) into the two-VM deployment while the other looks away.
-- [ ] **Diagnose layer by layer & log results:** Troubleshoot in order (`ping`/`ip route` → `ss`/`nc`/`nmap` → `curl -v`/logs) and record all 6 rows in `docs/checklist.md` (fault, observed symptoms, tools/order used, root cause, fix, injected/fixed by, time taken).
+- [x] **Run 6 distinct faults (3 each):** Executed 3 faults injected by Abdullah on VM1 (`bscs25067-web`) and 3 faults injected by Aashir on VM2 (`bscs25067-api`), restoring all services and UFW rules cleanly (`200 OK` verified).
+- [x] **Diagnose layer by layer & log results:** Diagnosed in strict `L3 → L4 → L7` order and logged all 6 rows in [checklist.md](./checklist.md) and [report-part-6.md](./report-part-6.md).
 
 ---
 

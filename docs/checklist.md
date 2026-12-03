@@ -142,12 +142,12 @@
 
 | # | Injected By | Diagnosed & Fixed By | Fault Description | Observed Symptoms | Tools Used (Layer Order) | Root Cause & Fix | Time Taken | Status |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
-| 1 | Abdullah | Aashir | *(TBD)* | | | | | [ ] |
-| 2 | Abdullah | Aashir | *(TBD)* | | | | | [ ] |
-| 3 | Abdullah | Aashir | *(TBD)* | | | | | [ ] |
-| 4 | Aashir | Abdullah | *(TBD)* | | | | | [ ] |
-| 5 | Aashir | Abdullah | *(TBD)* | | | | | [ ] |
-| 6 | Aashir | Abdullah | *(TBD)* | | | | | [ ] |
+| 1 | Abdullah | Aashir | Wrong subnet mask (`/28` instead of `/24`) on VM1 `ens34` | SPA loads on `:443`, `/api/v1/health` times out (`504` / `curl` timeout) | `ping` (`ttl=128`) → `ip route get 192.168.67.20` → `ip -br addr show ens34` → `curl` | `192.168.67.10/28` excluded `.20`, routing via NAT `172.16.33.2` (`src 172.16.33.133`, dropped by VM2 UFW); restored `192.168.67.10/24` on `ens34` | `4 min` | [x] |
+| 2 | Abdullah | Aashir | Wrong port (`:8001` instead of `:8000`) in VM1 Nginx `proxy_pass` | `/api/*` requests fail/time out while VM2 `:8000` is up | `ping` → `nc -vz 192.168.67.20 8000` → `grep proxy_pass` & Nginx `error.log` | `proxy_pass http://api.lab.local:8001;` on lines 30 & 44; restored `:8000` and reloaded Nginx | `3 min` | [x] |
+| 3 | Abdullah | Aashir | Certificate CN/SAN mismatch on VM1 (`CN=wrong.lab.local`) | `curl -v --cacert` (no `-k`) fails with `curl: (60)`, while `-k` works | `ping` → `nc -vz :443` → `curl -v --cacert` → `openssl x509 -noout -subject -ext subjectAltName` | Cert had `CN=wrong.lab.local` / `DNS:wrong.lab.local`; restored valid `bscs25067-web` cert & reloaded Nginx | `4 min` | [x] |
+| 4 | Aashir | Abdullah | FastAPI bound to `127.0.0.1` instead of `192.168.67.20` on VM2 | `/api/v1/health` returns instant `502 Bad Gateway` | `ping` → `nc -vz 192.168.67.20 8000` (`Connection refused`) → `sudo ss -tulnp` → `curl` | `clinic-api.service` bound `--host 127.0.0.1` (`lo` only); restored `--host 192.168.67.20` & restarted `clinic-api` | `3 min` | [x] |
+| 5 | Aashir | Abdullah | UFW `deny 8000/tcp` placed at `[2]` before `[3] allow from .10` on VM2 | `/api/v1/health` times out (`curl (28)`) while `uvicorn` listens on `.20:8000` | `ping` → `nc -vz -w 3 :8000` (`timed out`) → `sudo ss -tulnp` → `sudo ufw status numbered` | Rule `[2] DENY IN Anywhere` shadowed `[3] ALLOW IN 192.168.67.10`; deleted shadowing rule (`ufw delete deny 8000/tcp`) | `4 min` | [x] |
+| 6 | Aashir | Abdullah | Wrong PostgreSQL password in VM2 backend `.env` (`DATABASE_URL`) | `/api/v1/health` returns `500` with `"db_reachable": false` (`DB_UNREACHABLE`) | `ping` → `nc -vz :8000` & `ss -tulnp :5432` → `curl -sk -i .../health` → PostgreSQL log | `FATAL: password authentication failed for user "clinic_app"` (`scram-sha-256`); restored `.env` password & restarted `clinic-api` | `3 min` | [x] |
 
 ---
 
