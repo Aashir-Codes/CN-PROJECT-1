@@ -16,9 +16,9 @@
 
 ## P0 — Critical Fixes (Do Immediately — Unblocks Everything)
 
-- [ ] **Fix `/etc/hosts` on VM1 (`bscs25067-web`):** Update `192.168.67.10 api.lab.local` to `192.168.67.20 api.lab.local` (currently causes `502 Bad Gateway` on `https://192.168.67.10/api/*`). Verify `curl -sk https://192.168.67.10/api/v1/health` returns `200 OK` with `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true`.
-- [ ] **Verify ModSecurity (`SecRuleEngine On`) does not block normal API flows on VM1:** Since Bonus 2 is already active on VM1 Nginx, test register, login, create-appointment, and `PATCH` through `https://192.168.67.10` right after fixing `/etc/hosts` to confirm no OWASP CRS false positives.
-- [ ] **Configure Host PC (`192.168.67.1`) for Part 3 `--cacert` verification:** Copy `/etc/ssl/lab/web.crt` from VM1 to the Host PC and add `192.168.67.10 bscs25067-web` to Host `/etc/hosts` (required for `curl -v --cacert web.crt https://bscs25067-web/api/v1/health`).
+- [x] **Fix `/etc/hosts` on VM1 (`bscs25067-web`):** Updated `/etc/hosts` to `192.168.67.20 api.lab.local` and reloaded Nginx; verified `curl -sk https://192.168.67.10/api/v1/health` returns `200 OK` with `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true`.
+- [x] **Verify ModSecurity (`SecRuleEngine On`) does not block normal API flows on VM1:** Added `/usr/share/modsecurity-crs/rules/REQUEST-900-CLINIC-API.conf` (`id:10001`) to include `PATCH` and `DELETE` in `tx.allowed_methods`; verified `register` (`201`), `login` (`200`), `POST /appointments` (`201`), and `PATCH /appointments/{id}` (`200`) pass while SQLi (`' OR 1=1 --`) still returns `403`.
+- [x] **Configure Host PC (`192.168.67.1`) for Part 3 `--cacert` verification:** Copied `/etc/ssl/lab/web.crt` from VM1 to `~/web.crt` on Host PC (`192.168.67.1`), added `192.168.67.10 bscs25067-web` to Host `/etc/hosts`, and verified `curl -v --cacert ~/web.crt https://bscs25067-web/api/v1/health` (`TLSv1.3`, OpenSSL verified, `200 OK`).
 
 ---
 

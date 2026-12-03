@@ -81,7 +81,7 @@
 
 ### Phase 2 Joint Milestone (Capture Plain-HTTP VM1→VM2 Evidence!)
 - [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(VM2 `ip addr`/`ip route`/`ss -tulnp` captured; still need clean VM1 `ip addr`/`ip route`/`ss -tulnp` replacing stale captures, bidirectional VM1 ↔ VM2 `ping`, and updated peer `ip neigh` showing `.20` on VM1 and `.10` on VM2.)*
-- [ ] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Direct VM2 health verified; VM1 `/etc/hosts` currently points `api.lab.local` to `192.168.67.10` instead of `192.168.67.20`, causing `502 Bad Gateway` — fix VM1 `/etc/hosts` first, then capture routed `https://192.168.67.10/api/v1/health`.)*
+- [x] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Verified `200 OK` after updating VM1 `/etc/hosts` to `192.168.67.20 api.lab.local` and reloading Nginx; clean report screenshot tracked in [priority-checklist.md](./priority-checklist.md) P1.)*
 
 ---
 
@@ -163,7 +163,7 @@
 - [ ] **Both:** Re-run identical `tcpdump` capture on VM2 and screenshot unreadable encrypted TLS frames.
 
 ### Bonus 2: ModSecurity + OWASP CRS on VM1 Nginx
-- [ ] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Verified active on VM1 Nginx with `SecRuleEngine On`, blocking SQLi probes with `403` via OWASP CRS rule `949110`; confirm normal API flows pass after fixing `/etc/hosts` and capture final proof after Parts 2–4 screenshots.)*
+- [x] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Verified active on VM1 Nginx with `SecRuleEngine On` and `/usr/share/modsecurity-crs/rules/REQUEST-900-CLINIC-API.conf` allowing `PATCH`/`DELETE`; normal API flows `201`/`200` pass while SQLi probes are blocked with `403` via OWASP CRS rule `949110`.)*
 - [ ] **Aashir (Client) + Abdullah (VM1 Logs):** Send `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"`; screenshot `403 Forbidden` response + matching ModSecurity audit/error log entry with triggered OWASP CRS rule ID.
 
 ---
