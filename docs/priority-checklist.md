@@ -73,14 +73,14 @@
 
 ## P4 — Bonus Tasks (Start Bonus 1 ONLY After P1 Is Complete)
 
-### Bonus 1 — End-to-End TLS on VM1 → VM2 Hop *(Not Started)*
-- [ ] **1. Before capture (VM2):** Run `sudo tcpdump -i ens37 -A -s 0 port 8000` on VM2 while hitting `https://192.168.67.10/api/v1/health` to capture readable plaintext HTTP traffic.
-- [ ] **2. Generate VM2 TLS cert & enable Uvicorn TLS:** Create `/etc/ssl/lab/api.key` (`chmod 600`) and `/etc/ssl/lab/api.crt` (`CN=api.lab.local`, `SAN=DNS:api.lab.local,IP:192.168.67.20`) on VM2; update `/etc/systemd/system/clinic-api.service` with `--ssl-keyfile` / `--ssl-certfile` and restart `clinic-api`.
-- [ ] **3. Configure VM1 upstream HTTPS:** Copy `api.crt` to VM1 `/etc/ssl/lab/api.crt`, apply `infra/nginx/vm1-lab-bonus.conf` (`proxy_pass https://api.lab.local:8000` + `proxy_ssl_verify on`), test `sudo nginx -t`, and reload Nginx.
-- [ ] **4. After capture (VM2):** Re-run the same `tcpdump` command and screenshot encrypted, unreadable TLS frames.
+### Bonus 1 — End-to-End TLS on VM1 → VM2 Hop *(Complete)*
+- [x] **1. Before capture (VM2):** Captured readable plaintext HTTP request & JSON response on `ens37` port `8000` in `bonus1-tcpdump-before-http.png`.
+- [x] **2. Generate VM2 TLS cert & enable Uvicorn TLS:** Created `/etc/ssl/lab/api.key` (`chmod 600`, `aashir:aashir`) and `/etc/ssl/lab/api.crt` (`CN=api.lab.local`, `SAN=DNS:api.lab.local,IP:192.168.67.20`) on VM2 and enabled `--ssl-keyfile`/`--ssl-certfile` in `clinic-api.service`.
+- [x] **3. Configure VM1 upstream HTTPS:** Installed VM2's `api.crt` at `/etc/ssl/lab/api.crt` on VM1, configured `proxy_pass https://api.lab.local:8000` + `proxy_ssl_verify on` (`TLSv1.2 TLSv1.3`), passed `sudo nginx -t`, and reloaded Nginx.
+- [x] **4. After capture (VM2):** Captured encrypted, unreadable TLS frames on `ens37` port `8000` alongside `200 OK` health response in `bonus1-tcpdump-after-https.png` (write-up in [report-bonuses.md](./report-bonuses.md)).
 
-### Bonus 2 — ModSecurity + OWASP CRS on VM1 *(Active — Needs Screenshots Only)*
-- [ ] **Capture WAF block evidence:** Run `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"` (`403 Forbidden`) and screenshot VM1 `/var/log/nginx/error.log` / `/var/log/modsec_audit.log` showing OWASP CRS rule `949110` with `bscs25067-web` visible in the prompt.
+### Bonus 2 — ModSecurity + OWASP CRS on VM1 *(Complete)*
+- [x] **Capture WAF block evidence:** Captured `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"` (`403 Forbidden`) + matching VM1 `/var/log/nginx/error.log` entry (`id "949110"`) in `bonus2-waf-sqli-block.png` (`bscs25067-web` visible).
 
 ---
 

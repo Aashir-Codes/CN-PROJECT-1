@@ -157,14 +157,14 @@
 > Start Bonus 1 & Bonus 2 **only after** all screenshots for Parts 2, 3, and 4 are finalized!
 
 ### Bonus 1: End-to-End TLS on VM1 → VM2 Hop
-- [ ] **Aashir (VM2):** Capture "Before" plaintext `tcpdump -i <lab-iface> -A -s 0 port 8000` while Abdullah hits `https://192.168.67.10/api/v1/health`.
-- [ ] **Aashir (VM2):** Generate `/etc/ssl/lab/api.key` (`chmod 600`) & `/etc/ssl/lab/api.crt` (`CN=api.lab.local`, `SAN=DNS:api.lab.local,IP:192.168.67.20`) and enable `--ssl-keyfile` / `--ssl-certfile` in `clinic-api.service`.
-- [ ] **Abdullah (VM1):** Copy `api.crt` to VM1, switch `proxy_pass` to `https://api.lab.local:8000;`, enable `proxy_ssl_trusted_certificate`, `proxy_ssl_verify on`, `proxy_ssl_verify_depth 1`, `proxy_ssl_server_name on`, `proxy_ssl_protocols TLSv1.2 TLSv1.3;`, reload Nginx, save to `infra/nginx/vm1-lab-bonus.conf`.
-- [ ] **Both:** Re-run identical `tcpdump` capture on VM2 and screenshot unreadable encrypted TLS frames.
+- [x] **Aashir (VM2):** Capture "Before" plaintext `tcpdump -i <lab-iface> -A -s 0 port 8000` while Abdullah hits `https://192.168.67.10/api/v1/health` (`bonus1-tcpdump-before-http.png`).
+- [x] **Aashir (VM2):** Generate `/etc/ssl/lab/api.key` (`chmod 600`, `aashir:aashir`) & `/etc/ssl/lab/api.crt` (`CN=api.lab.local`, `SAN=DNS:api.lab.local,IP:192.168.67.20`) and enable `--ssl-keyfile` / `--ssl-certfile` in `clinic-api.service`.
+- [x] **Abdullah (VM1):** Copy `api.crt` to VM1, switch `proxy_pass` to `https://api.lab.local:8000;`, enable `proxy_ssl_trusted_certificate`, `proxy_ssl_verify on`, `proxy_ssl_verify_depth 1`, `proxy_ssl_server_name on`, `proxy_ssl_protocols TLSv1.2 TLSv1.3;`, reload Nginx, save to `infra/nginx/vm1-lab-bonus.conf`.
+- [x] **Both:** Re-run identical `tcpdump` capture on VM2 and screenshot unreadable encrypted TLS frames (`bonus1-tcpdump-after-https.png`, documented in [report-bonuses.md](./report-bonuses.md)).
 
 ### Bonus 2: ModSecurity + OWASP CRS on VM1 Nginx
 - [x] **Abdullah (VM1):** Install `libmodsecurity3` + Nginx ModSecurity connector + OWASP CRS; enable `modsecurity on;` and `SecRuleEngine On`. *(Verified active on VM1 Nginx with `SecRuleEngine On` and `/usr/share/modsecurity-crs/rules/REQUEST-900-CLINIC-API.conf` allowing `PATCH`/`DELETE`; normal API flows `201`/`200` pass while SQLi probes are blocked with `403` via OWASP CRS rule `949110`.)*
-- [ ] **Aashir (Client) + Abdullah (VM1 Logs):** Send `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"`; screenshot `403 Forbidden` response + matching ModSecurity audit/error log entry with triggered OWASP CRS rule ID.
+- [x] **Aashir (Client) + Abdullah (VM1 Logs):** Send `curl -vk "https://192.168.67.10/api/v1/appointments?q=%27%20OR%201%3D1%20--"`; screenshot `403 Forbidden` response + matching ModSecurity audit/error log entry with triggered OWASP CRS rule ID (`bonus2-waf-sqli-block.png`, documented in [report-bonuses.md](./report-bonuses.md)).
 
 ---
 
