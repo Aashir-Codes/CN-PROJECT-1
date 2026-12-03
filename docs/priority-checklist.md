@@ -57,10 +57,10 @@
 
 ## P2 — Part 5 (VM3 Docker) Cleanup & Missing Captures
 
-- [ ] **Capture VM3 login rate-limit `429` loop:** Hit `https://192.168.67.30/api/v1/auth/login` repeatedly to show `429` (missing from `vm3-login-401-403.png`).
-- [ ] **Recapture transparent VM3 screenshots with an opaque terminal:** Replace the 6 transparent screenshots with background bleed-through (`vm3-ufw-inactive.png`, `vm3-ip-addr.png`, `vm3-docker-network-ls.png`, `vm3-docker-network-inspect.png`, `vm3-docker-dns-api.png`, `vm3-iptables-nat.png`) plus `vm3-local-isolation-health.png` so there is zero bleed-through and container/bridge IDs match the live stack (`br-df1e870f5d75` / `53cbe75c162c`).
-- [ ] **Clean up screenshot files in Git:** Stage and commit the clean VM3 screenshots and remove stale `docs/Screenshots/vm1-ping-self.png`.
-- [ ] **Complete Part 5 comparison table & written answers:** 5-row VM vs. Docker table (`IP assignment`, `Name resolution`, `Isolation / firewalling`, `How a port is exposed`, `Start-up time and resources`) + user-defined bridge DNS vs. default bridge and NAT/DNAT for port `443`.
+- [x] **Capture VM3 login rate-limit `429` loop:** Captured `401` x4 → `429` x4 loop + matching `clinic-web` Nginx rate-limit logs in `vm3-login-ratelimit-429.png` alongside `vm3-auth-401-403.png`.
+- [x] **Recapture transparent VM3 screenshots with an opaque terminal:** Captured clean, 100% opaque VM3 screenshots (`vm3-db-persistence.png`, `vm3-ufw-inactive.png`, `vm3-docker-network-ls.png`, `vm3-docker-network-inspect.png`, `vm3-docker-dns.png`, `vm3-ip-addr.png`, `vm3-iptables-nat.png`, `vm3-local-isolation-health.png`, `vm3-remote-port-isolation.png`) with consistent live bridge/container IDs (`br-aee8f9868e1c` / `43ea1175b7da`).
+- [x] **Clean up screenshot files in Git:** Removed stale `docs/Screenshots/vm1-ping-self.png` and staged/committed clean VM3 screenshots.
+- [x] **Complete Part 5 comparison table & written answers:** 5-row VM vs. Docker table (`IP assignment`, `Name resolution`, `Isolation / firewalling`, `How a port is exposed`, `Start-up time and resources`) + user-defined bridge DNS vs. default bridge and NAT/DNAT for port `443` — authored in [report-part-5.md](./report-part-5.md).
 
 ---
 

@@ -11,7 +11,7 @@
 
 ## 0. Non-Negotiable Ground Rules Audit (Check Continuously!)
 
-- [ ] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`). *(All 3 VMs have hostnames set; stale VM1 captures and 6 transparent VM3 captures need clean recapture.)*
+- [x] **Hostnames set & visible in EVERY terminal screenshot:** `bscs25067-web`, `bscs25067-api`, `bscs25067-docker` (`sudo hostnamectl set-hostname <name>`). *(Verified across all VM1, VM2, and VM3 screenshots with 100% opaque terminals.)*
 - [x] **JWT in cookies ONLY:** `Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Lax` (zero `localStorage`, zero `Authorization: Bearer`). *(Verified in backend/frontend code, `pytest`, and VM3 `curl` output; VM1/VM2 live `curl -v`/DevTools screenshot tracked in Phase 3.)*
 - [x] **PostgreSQL from Part 2 onward:** No SQLite on VM2 or Docker; VM2 PostgreSQL bound strictly to `127.0.0.1:5432`. *(Both VM2 `127.0.0.1:5432` and VM3 Docker `clinic-db` verified.)*
 - [ ] **Zero real secrets in Git, ZIP, or PDF:** `.env`, `*.key`, `*.crt`, `node_modules/`, `.venv/` ignored; only `.env.example` committed. *(Git working tree & history verified clean; re-verify ZIP & PDF before submission.)*
@@ -112,16 +112,16 @@
 - [x] Provision VM3 (`bscs25067-docker`, `192.168.67.30/24`, **UFW DISABLED**) with Docker Engine. *(Verified `ENABLED=no` and Docker Compose stack running on `lab-net`.)*
 - [x] Generate VM3 self-signed cert (`CN=bscs25067-docker`, `SAN=DNS:bscs25067-docker,IP:192.168.67.30`). *(Verified at `/etc/ssl/lab/docker.crt` & `docker.key`.)*
 - [x] Create `infra/nginx/docker-nginx.conf` serving compiled React `dist/` with TLS 1.2/1.3 + `429` login rate limit, proxying `/api/` to `http://api:8000`.
-- [ ] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`. *(Initial screenshots taken, but 6 have transparent terminal bleed-through and pre-restart bridge/container IDs — recapture cleanly with an opaque terminal.)*
+- [x] Capture `docker network ls`, `docker network inspect lab-net`, `docker exec <web> getent hosts api`, `docker exec <web> getent hosts db`, `ip addr show`, `sudo iptables -t nat -L -n -v`. *(All captured cleanly with an opaque terminal and consistent live IDs `br-aee8f9868e1c` / `43ea1175b7da` in `docs/Screenshots/vm3-*.png`.)*
 
 ### Muhammad Aashir Khan (`BSCS25079` — API Dockerfile, Compose & Tests)
 - [x] Create `backend/Dockerfile` (runs purely from image — zero host source bind-mount).
 - [x] Create `docker-compose.yml` (`web` publishing `443:443` only, `depends_on: [api]`; `api` no published ports; `db` `postgres:16-alpine` with `pgdata:/var/lib/postgresql/data`, no published ports; fixed network `name: lab-net`).
 - [x] Verify DB persistence across container restarts (`docker compose down && docker compose up -d`). *(Verified via `vm3-db-persistence.png`.)*
-- [ ] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests. *(`nmap`, `401`/`201`/`200`/`403` verified; still need `429` login rate-limit loop on VM3 and clean recapture of `vm3-local-isolation-health`.)*
+- [x] Capture port-isolation proof (`nc -vz` / `nmap` showing `8000` & `5432` closed on `.30`) and repeat Part 1 login / rate-limit / `401` / `403` tests. *(Captured in `vm3-local-isolation-health.png`, `vm3-remote-port-isolation.png`, `vm3-auth-401-403.png`, and `vm3-login-ratelimit-429.png`.)*
 
 ### Phase 4 Joint Milestone
-- [ ] Docker stack passes all functional & security tests; VM vs. Docker comparison table completed. *(Stack passing; VM3 `429` capture, clean opaque-terminal screenshot recaptures, and VM vs. Docker comparison table remaining.)*
+- [x] Docker stack passes all functional & security tests; VM vs. Docker comparison table completed. *(All VM3 screenshots verified and 5-row comparison table + written answers authored in [report-part-5.md](./report-part-5.md).)*
 
 ---
 
