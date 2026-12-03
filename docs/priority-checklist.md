@@ -28,30 +28,30 @@
 > Complete every Part 2, Part 3, and Part 4 screenshot and test **before** switching VM1 → VM2 to HTTPS in Bonus 1, because Part 3 & Bonus 1 "Before" require observing the plain HTTP hop on `:8000`.
 
 ### Part 2 — Two-VM Networking & Services
-- [ ] **Recapture VM1 (`bscs25067-web`) baseline screenshots:** Replace stale `vm1-ip-addr.png`, `vm1-ip-route.png`, and `vm1-ip-neigh.png` (which reflect an older host NAT IP `192.168.21.128`, old `ens34` MAC `00:0c:29:c4:4d:fb`, and lack VM2 `.20` in `ip neigh`). Capture live `ip addr`, `ip route`, `ping 192.168.67.20`, `ip neigh` (showing `.20`), and `sudo ss -tulnp` with `bscs25067-web` visible in the prompt.
-- [ ] **Capture VM2 (`bscs25067-api`) peer connectivity:** Capture `ping 192.168.67.10` and updated `ip neigh` showing `192.168.67.10` (existing `vm2-net-sockets.png` only showed `.1`).
-- [ ] **Capture routed health check:** `https://192.168.67.10/api/v1/health` returning `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true`.
-- [ ] **Complete Part 2 report items:** Addressing table using live MACs + written answers (subnet network/broadcast/usable hosts, direct vs. gateway routing decision, `/etc/nsswitch.conf` order & DNS vs. `/etc/hosts`, `127.0.0.1` vs. `0.0.0.0` vs. specific IP).
+- [x] **Recapture VM1 (`bscs25067-web`) baseline screenshots:** Replaced `vm1-ip-addr.png`, `vm1-ip-route.png`, and `vm1-ip-neigh.png` (showing live `172.16.33.133`, `ens34` MAC `00:0c:29:2e:40:81`, `ping` to `.20`, and `.20` in `ip neigh`) plus `vm1-ss-tulnp.png` with `bscs25067-web` visible.
+- [x] **Capture VM2 (`bscs25067-api`) peer connectivity:** Captured `ping 192.168.67.10` and `ip neigh` showing `192.168.67.10` (`00:0c:29:2e:40:81`) in `vm2-peer-ping-neigh.png` with `bscs25067-api` visible.
+- [x] **Capture routed health check:** Verified `200 OK` (`hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true`) in `part3-tls-cacert-verified.png` and `part3-tls-curl-vk.png`.
+- [x] **Complete Part 2 report items:** Addressing table using live MACs + written answers (subnet network/broadcast/usable hosts, direct vs. gateway routing decision, `/etc/nsswitch.conf` order & DNS vs. `/etc/hosts`, `127.0.0.1` vs. `0.0.0.0` vs. specific IP) — drafted in [report-parts-2-4.md](./report-parts-2-4.md).
 
 ### Part 3 — HTTPS/TLS, REST API, JWT, Encryption & Rate Limit
-- [ ] **Port 80 → 301 redirect proof:** Capture `curl -I http://192.168.67.10/` showing `301 Moved Permanently` to `https://`.
-- [ ] **TLS verification proofs:**
+- [x] **Port 80 → 301 redirect proof:** Captured in `docs/Screenshots/part3-http-redirect-301.png` (`301 Moved Permanently` to `https://192.168.67.10/`).
+- [x] **TLS verification proofs:** Captured in `part3-tls-curl-vk.png`, `part3-openssl-sclient.png`, `part3-openssl-x509-cert.png`, and `part3-tls-cacert-verified.png` (strict `--cacert` without `-k`, `TLSv1.3 / TLS_AES_256_GCM_SHA384` + full routed health JSON).
   - `curl -vk https://192.168.67.10/api/v1/health`
   - `openssl s_client -connect 192.168.67.10:443`
   - `openssl x509 -in /etc/ssl/lab/web.crt -noout -subject -issuer -dates -ext subjectAltName`
   - `curl -v --cacert web.crt https://bscs25067-web/api/v1/health` (without `-k`)
-- [ ] **REST API & log correlation:** Capture `curl -v` responses for `200`, `201`, `400`, `401`, `403`, `404` alongside matching VM1 Nginx logs and VM2 FastAPI (`journalctl -u clinic-api`) logs.
-- [ ] **Application block vs. firewall block:** Side-by-side comparison of `401`/`403` (Nginx/FastAPI) vs. UFW firewall block (timeout/refused) + explanation.
-- [ ] **JWT & cookie flags:** Capture `Set-Cookie` (`HttpOnly`, `Secure`, `SameSite=Lax`) in both `curl -v` and Browser DevTools + decoded JWT header & claims + note on signed vs. encrypted tokens.
-- [ ] **At-rest encryption & hashing proof:** Capture raw `psql` query showing `users.password_hash` (`$argon2id$...`) and `appointments.medical_notes_enc` next to decrypted API JSON response.
-- [ ] **Login rate limit (`429`) proof:** Run `curl` login loop hitting `https://192.168.67.10/api/v1/auth/login` showing `429` responses + matching VM1 Nginx log lines.
-- [ ] **Complete Part 3 written answers:** Negotiated TLS version/cipher + cert fields, self-signed warning vs. CA chain of trust, and risks/protection of the plain-HTTP VM1 → VM2 hop.
+- [x] **REST API & log correlation:** Captured `201`, `200`, `400`, `401`, `403`, `404` responses in `part3-rest-status-codes.png` alongside VM1 Nginx logs (`part3-vm1-nginx-logs.png`) and VM2 FastAPI logs (`part3-vm2-fastapi-logs.png`).
+- [x] **Application block vs. firewall block:** Captured in `docs/Screenshots/part3-app-vs-firewall-block.png` + explained in [report-parts-2-4.md](./report-parts-2-4.md).
+- [x] **JWT & cookie flags:** Captured `Set-Cookie` (`HttpOnly`, `Secure`, `SameSite=Lax`) in `part3-jwt-cookie-curl.png` & `part3-jwt-cookie-devtools.png` + decoded JWT header & claims + signed vs. encrypted note in [report-parts-2-4.md](./report-parts-2-4.md).
+- [x] **At-rest encryption & hashing proof:** Captured raw `psql` query (`$argon2id$...` + AES-256-GCM `medical_notes_enc`) next to decrypted API JSON response in `part3-db-encryption-proof.png`.
+- [x] **Login rate limit (`429`) proof:** Captured `curl` login loop (`401` x4 -> `429` x4) + matching Nginx error/access logs in `part3-login-ratelimit-429.png`.
+- [x] **Complete Part 3 written answers:** Negotiated TLS version/cipher + cert fields, self-signed warning vs. CA chain of trust, and risks/protection of the plain-HTTP VM1 → VM2 hop — drafted in [report-parts-2-4.md](./report-parts-2-4.md).
 
 ### Part 4 — UFW & Nmap Hardening
-- [ ] **VM1 UFW terminal screenshot:** Capture `sudo ufw status verbose` and `sudo ufw status numbered` on `bscs25067-web` (currently only text file `infra/ufw/vm1-ufw.txt` exists).
-- [ ] **VM1 before/after `nmap` from Host PC (`.1`):** Run and capture `nmap -Pn -p 22,80,443,8000,5432 192.168.67.10` before and after UFW.
-- [ ] **Non-admin `nmap` from VM3 (`.30`):** Run `nmap -Pn -p 22,80,443,8000,5432` from `bscs25067-docker` against both VM1 (`.10`) and VM2 (`.20`) proving port `22` is `filtered` for non-admin IPs.
-- [ ] **Complete 7-row Firewall Test Table & Part 4 written answers:** (`Client → VM1:443`, `Client → VM2:8000`, `VM1 → VM2:8000`, `Client → VM2:5432`, `VM1 → VM2:5432`, `VM2 → localhost:5432`, `Client → VM1:8080`) + `deny` vs. `reject`, UFW statefulness, rule ordering, and defense-in-depth for PostgreSQL.
+- [x] **VM1 UFW terminal screenshot:** Captured `sudo ufw status verbose`, `sudo ufw status numbered`, and VM1 → VM2 `:8000`/`:5432` checks in `vm1-ufw-status.png` (`bscs25067-web` visible).
+- [x] **VM1 before/after `nmap` from Host PC (`.1`):** Captured in `vm1-nmap-before-ufw.png` and `vm1-nmap-after-ufw.png` (including `:8080` blocked check).
+- [x] **Non-admin `nmap` from VM3 (`.30`):** Captured in `vm3-nmap-nonadmin.png` on `bscs25067-docker` proving `22/tcp filtered` on both `.10` and `.20`.
+- [x] **Complete 7-row Firewall Test Table & Part 4 written answers:** (`Client → VM1:443`, `Client → VM2:8000`, `VM1 → VM2:8000`, `Client → VM2:5432`, `VM1 → VM2:5432`, `VM2 → localhost:5432`, `Client → VM1:8080`) + `deny` vs. `reject`, UFW statefulness, rule ordering, and defense-in-depth for PostgreSQL — drafted in [report-parts-2-4.md](./report-parts-2-4.md).
 
 ---
 

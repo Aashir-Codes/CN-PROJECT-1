@@ -80,8 +80,8 @@
 - [x] Deploy FastAPI + run `seed_admin.py` and configure `clinic-api.service` (`infra/systemd/clinic-api.service`) listening on `192.168.67.20:8000` with `--proxy-headers --forwarded-allow-ips="192.168.67.10,172.16.0.0/12"`.
 
 ### Phase 2 Joint Milestone (Capture Plain-HTTP VM1→VM2 Evidence!)
-- [ ] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(VM2 `ip addr`/`ip route`/`ss -tulnp` captured; still need clean VM1 `ip addr`/`ip route`/`ss -tulnp` replacing stale captures, bidirectional VM1 ↔ VM2 `ping`, and updated peer `ip neigh` showing `.20` on VM1 and `.10` on VM2.)*
-- [x] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Verified `200 OK` after updating VM1 `/etc/hosts` to `192.168.67.20 api.lab.local` and reloading Nginx; clean report screenshot tracked in [priority-checklist.md](./priority-checklist.md) P1.)*
+- [x] Capture `ip addr`, `ip route`, `ip neigh`, bidirectional `ping`, `ss -tulnp` on VM1 & VM2 (for PDF report). *(`vm1-ip-addr.png`, `vm1-ip-route.png`, `vm1-ip-neigh.png`, `vm1-ss-tulnp.png`, `vm2-net-sockets.png`, and `vm2-peer-ping-neigh.png` all captured with live MACs & hostnames.)*
+- [x] Verify `GET /api/v1/health` through VM1 returns `hostname: "bscs25067-api"`, `ip: "192.168.67.20"`, `db_reachable: true` *(Verified `200 OK` and captured in `part3-tls-cacert-verified.png` & `part3-tls-curl-vk.png`.)*
 
 ---
 
@@ -96,13 +96,13 @@
 
 ### Muhammad Aashir Khan (`BSCS25079` — VM2 UFW, Nmap & Crypto Proof)
 - [x] Configure VM2 UFW (allow `22/tcp` from `.1`, `8000/tcp` from `.10` ONLY; NO rule for `5432/tcp`; default deny incoming).
-- [ ] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table *(VM2 before/after `nmap` from Host PC `.1` captured; still need VM1 before/after `nmap` from `.1`, non-admin `nmap` from VM3 `.30` for port `22` filtered, UFW terminal screenshots with hostnames on both VMs, and the 7-row Firewall Test Table).*
-- [ ] Capture raw PostgreSQL row (`password_hash` + `medical_notes_enc`) next to decrypted API JSON response.
-- [ ] Capture `Set-Cookie` flags (`HttpOnly`, `Secure`, `SameSite=Lax`) in `curl -v` & Browser DevTools + decoded JWT payload.
+- [x] Run `nmap -Pn -p 22,80,443,8000,5432` **before and after** UFW from Host PC (`.1`) and VM3 (`.30`) and record results table *(All before/after `nmap` scans from `.1`, non-admin `nmap` from `.30` in `vm3-nmap-nonadmin.png`, UFW status screenshots on both VMs, and 7-row Firewall Test Table in [report-parts-2-4.md](./report-parts-2-4.md) completed).*
+- [x] Capture raw PostgreSQL row (`password_hash` + `medical_notes_enc`) next to decrypted API JSON response (`part3-db-encryption-proof.png`).
+- [x] Capture `Set-Cookie` flags (`HttpOnly`, `Secure`, `SameSite=Lax`) in `curl -v` (`part3-jwt-cookie-curl.png`) & Browser DevTools (`part3-jwt-cookie-devtools.png`) + decoded JWT payload.
 - [x] Save VM2 UFW output to `infra/ufw/` (`vm2-ufw-status-verbose.txt` & `vm2-ufw-status-numbered.txt`).
 
 ### Phase 3 Joint Milestone
-- [ ] Screenshot `curl -vk`, `openssl s_client`, `curl -v --cacert`, `429` loop + matching Nginx logs, `401`/`403` vs. firewall block comparison, and all Part 2–4 plain-HTTP VM1→VM2 screenshots **BEFORE starting Bonus tasks**. *(Pending joint-lab captures: `301` redirect, `curl -vk`, `openssl s_client`, `openssl x509`, `curl -v --cacert`, `429` loop + Nginx logs, REST `curl -v` + Nginx/FastAPI logs, and `401`/`403` vs. firewall block.)*
+- [x] Screenshot `curl -vk`, `openssl s_client`, `curl -v --cacert`, `429` loop + matching Nginx logs, `401`/`403` vs. firewall block comparison, and all Part 2–4 plain-HTTP VM1→VM2 screenshots **BEFORE starting Bonus tasks**. *(All Part 2–4 screenshots captured in `docs/Screenshots/` and written answers/tables authored in [report-parts-2-4.md](./report-parts-2-4.md).)*
 
 ---
 
